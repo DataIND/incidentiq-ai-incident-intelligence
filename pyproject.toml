@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "incidentiq"
+version = "1.0.0"
+description = "AI-powered incident intelligence and root cause analysis"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC", "C4", "SIM", "RUF"]
+ignore = [
+    "B008",    # FastAPI dependencies are declared as call defaults
+    "RUF012",  # SQLAlchemy/Pydantic class attributes
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "ASYNC"]
+"scripts/**" = ["S", "E402"]
+"alembic/**" = ["E402", "E501"]
+
+[tool.mypy]
+python_version = "3.11"
+plugins = ["pydantic.mypy"]
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true
+no_implicit_optional = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+addopts = "-ra --strict-markers"
+markers = ["live_llm: needs a running Ollama with the configured model"]
+
+[tool.coverage.run]
+branch = true
+source = ["app"]
+concurrency = ["greenlet", "thread"]
+
+[tool.bandit]
+# Ruff reports both and needs a reason for each exception.
+skips = ["B101", "B311"]

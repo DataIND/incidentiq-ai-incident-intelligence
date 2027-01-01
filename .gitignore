@@ -1,0 +1,27 @@
+# Secrets and local data
+.env
+data/
+evals/results/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Tools
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+celerybeat-schedule*
+
+# Editors
+.idea/
+.vscode/
+.DS_Store

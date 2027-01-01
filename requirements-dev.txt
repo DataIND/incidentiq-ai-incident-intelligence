@@ -1,0 +1,8 @@
+-r requirements.txt
+pytest>=9.2,<10
+pytest-asyncio>=1.5,<2
+pytest-cov>=7.1,<8
+ruff>=0.17.8,<0.18
+mypy>=2.5,<3
+bandit>=1.9,<2
+pip-audit>=2.10,<3
