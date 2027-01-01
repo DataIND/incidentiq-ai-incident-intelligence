@@ -78,6 +78,16 @@ def _problem(
     )
 
 
+def internal_error(exc: Exception) -> JSONResponse:
+    """Response for an unexpected error, which is logged but not shown to the client.
+
+    Called by ``RequestContextMiddleware``: Starlette runs a handler registered for
+    ``Exception`` outside all middleware, where the request id is no longer known.
+    """
+    logger.error("unhandled_exception", exc_info=exc)
+    return _problem(500, "internal_error", "An unexpected error occurred")
+
+
 def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def _app_error(_: Request, exc: AppError) -> JSONResponse:
@@ -93,8 +103,3 @@ def register_exception_handlers(app: FastAPI) -> None:
         # "input" is dropped so that passwords never come back in an error body.
         errors = [{"loc": e["loc"], "msg": e["msg"], "type": e["type"]} for e in exc.errors()]
         return _problem(422, "validation_failed", "Request validation failed", errors=errors)
-
-    @app.exception_handler(Exception)
-    async def _unhandled(_: Request, exc: Exception) -> JSONResponse:
-        logger.error("unhandled_exception", exc_info=exc)
-        return _problem(500, "internal_error", "An unexpected error occurred")

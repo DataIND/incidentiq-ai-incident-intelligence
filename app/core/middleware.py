@@ -10,6 +10,7 @@ import uuid
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from app.core.exceptions import internal_error
 from app.core.logging import request_id_var
 from app.infrastructure.telemetry import HTTP_LATENCY, HTTP_REQUESTS
 
@@ -41,11 +42,13 @@ class RequestContextMiddleware:
         request_id = supplied if _VALID_REQUEST_ID.match(supplied) else uuid.uuid4().hex
         token = request_id_var.set(request_id)
         status = 500
+        responded = False
         started = time.perf_counter()
 
         async def send_wrapper(message: Message) -> None:
-            nonlocal status
+            nonlocal status, responded
             if message["type"] == "http.response.start":
+                responded = True
                 status = message["status"]
                 headers = MutableHeaders(scope=message)
                 headers["X-Request-ID"] = request_id
@@ -55,6 +58,10 @@ class RequestContextMiddleware:
 
         try:
             await self.app(scope, receive, send_wrapper)
+        except Exception as exc:
+            if responded:
+                raise  # too late for an error response; the server closes the connection
+            await internal_error(exc)(scope, receive, send_wrapper)
         finally:
             elapsed = time.perf_counter() - started
             # The route template keeps metric cardinality bounded.
